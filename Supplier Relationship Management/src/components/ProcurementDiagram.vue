@@ -29,6 +29,7 @@ const scenarios = {
     focusNodes: ["SP", "LLM", "SU", "RQ"],
     focusEdges: [
       "L_SP_LLM_0",
+      "L_SP_LLM_1",
       "L_SP_LLM_2",
       "L_LLM_SU_0",
       "L_SU_RQ_0",
@@ -36,6 +37,7 @@ const scenarios = {
       "L_RQ_SP_0",
     ],
   },
+
   "procurement-decision": {
     title: "Procurement Decision",
     focusNodes: ["PD", "CE", "SS", "LLM", "CL", "SR", "OE", "DS"],
@@ -67,11 +69,11 @@ const scenarioDescription = computed(() => {
 
 This improves supplier performance visibility, supports sustainability performance through early ESG risk detection, and strengthens relationship quality through clearer feedback, faster communication, and better collaboration.<br><br>
 
-<b>Advantage:</b>
+<b>Advantage:</b><br><br>
 
 The main advantage is speed, consistency, and predictive support. LLM reduces manual analysis, improves benchmarking accuracy, and supports proactive supplier development, creating stronger and more strategic supplier relationships.<br><br>
 
-<b>Disadvantage:</b>
+<b>Disadvantage:</b><br><br>
 
 The main disadvantage is dependence on data quality. Incomplete or biased data can lead to wrong recommendations and reduced supplier trust. Over-reliance on automation may also weaken human judgment in relationship management and negotiations.`;
   }
@@ -81,11 +83,11 @@ The main disadvantage is dependence on data quality. Incomplete or biased data c
 
 This improves cost control, supplier selection, compliance, lower supplier risk, and more stable operations. It allows procurement to move from reactive purchasing to more strategic sourcing.<br><br>
 
-<b>Advantage:</b>
+<b>Advantage:</b><br><br>
 
 The main advantage is better decision quality across the procurement chain. LLM improves visibility across cost, compliance, supplier risk, and operations, helping managers make faster and more accurate decisions.<br><br>
 
-<b>Disadvantage:</b>
+<b>Disadvantage:</b><br><br>
 
 The main disadvantage is reduced flexibility and over-standardization. If procurement depends too much on LLM recommendations, suppliers may be selected too mechanically, reducing human judgment, supplier trust, and long-term strategic relationships.`;
   }
@@ -190,8 +192,23 @@ function applyScenarioSelection(root) {
   const allEdges = root.querySelectorAll("path.flowchart-link[data-id]");
   allEdges.forEach((edge) => {
     const id = edge.getAttribute("data-id");
-    if (scenario.focusEdges.includes(id)) {
-      edge.classList.add("is-scenario-edge");
+    const parts = id?.split("_") || [];
+
+    if (parts.length >= 4) {
+      const source = parts[1];
+      const target = parts[2];
+
+      const bothInsideScenario =
+        scenario.focusNodes.includes(source) &&
+        scenario.focusNodes.includes(target);
+
+      const explicitlyIncluded = scenario.focusEdges.includes(id);
+
+      if (bothInsideScenario || explicitlyIncluded) {
+        edge.classList.add("is-scenario-edge");
+      } else {
+        edge.classList.add("is-dimmed");
+      }
     } else {
       edge.classList.add("is-dimmed");
     }
